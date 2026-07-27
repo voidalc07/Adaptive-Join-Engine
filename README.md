@@ -1,4 +1,6 @@
-# QueryPilot
+# QueryPilot (Adaptive Join Engine)
+
+[![CI](https://github.com/voidalc07/Adaptive-Join-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/voidalc07/Adaptive-Join-Engine/actions/workflows/ci.yml)
 
 Type what you need in plain English — QueryPilot picks the optimal join algorithm, explains why, and switches strategy mid-execution if its estimates turn out wrong.
 
@@ -32,6 +34,18 @@ Adaptive switch: no
 Switch reason: none
 Rows joined: 50000
 Elapsed_ms: 7.269
+```
+
+Try two other planner outcomes:
+
+```bash
+# Already-sorted inputs select sort-merge.
+python -m querypilot \
+  "join demo_data/events_a.csv and demo_data/events_b.csv on event_id, fast"
+
+# A build side larger than the budget selects sort-merge.
+python -m querypilot \
+  "join demo_data/customers.csv and demo_data/orders.csv on customer_id, fast, 0.01 mb"
 ```
 
 Use `--config` with a JSON string or JSON file path to bypass natural-language
@@ -101,6 +115,16 @@ The key difference is the alternative chosen. SQL Server compares Hash Join
 with Nested Loops at a cardinality threshold. QueryPilot falls back from hash
 to sort-merge when the build side exceeds its row estimate by more than 10× or
 breaches the memory budget.
+
+The benchmark's wrong-cardinality scenario produces this live switch:
+
+```text
+algorithm_started: hash_join
+algorithm_finished: sort_merge_join
+switched: True
+switch_reason: Actual build-side row count exceeded the estimate by more than 10x (101 observed vs 10 estimated).
+elapsed_ms: 0.232375
+```
 
 ## Design decision: the LLM never chooses the algorithm
 
