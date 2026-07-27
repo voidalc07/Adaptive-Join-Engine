@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "querypilot"
+version = "0.1.0"
+description = "An adaptive join engine for tuple-based data"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "google-genai",
+]
+
+[tool.setuptools.packages.find]
+include = ["querypilot*"]
+exclude = ["demo_data*", "tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
