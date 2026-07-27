@@ -18,3 +18,4 @@ exclude = ["demo_data*", "tests*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
